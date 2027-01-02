@@ -93,8 +93,13 @@ exports.handler = async function (event) {
   const targetRedirect = mod ? `/?mod=${encodeURIComponent(mod.id)}` : '/';
   const canonicalUrl = mod ? `${origin}/share?id=${encodeURIComponent(mod.id)}` : `${origin}/`;
 
-  const isFree = mod && (mod.isFree || Number(mod.price) === 0);
-  const priceLabel = mod ? (isFree ? 'GRATIS (FREE)' : formatRp(mod.price)) : '';
+  const isFree = mod && (mod.isFree || mod.category === 'Free' || Number(mod.price) === 0);
+  const discLimit = mod ? (Number(mod.discountLimit) || 0) : 0;
+  const soldCount = mod ? (Number(mod.sold) || 0) : 0;
+  const basePrice = mod ? (Number(mod.price) || 0) : 0;
+  const normalPrice = mod ? (Number(mod.origPrice) || 0) : 0;
+  const activePrice = (discLimit > 0 && soldCount >= discLimit && normalPrice > basePrice) ? normalPrice : basePrice;
+  const priceLabel = mod ? (isFree ? 'GRATIS (FREE)' : formatRp(activePrice)) : '';
   const ogTitle = mod
     ? `${mod.title} — ${priceLabel} | ${storeName}`
     : `${storeName} — Toko Mod & Savegame Farming Simulator 22`;
