@@ -789,14 +789,25 @@
                     </label>
                   </div>
 
-                  <div id="modPaidPriceRow" class="grid grid-cols-2 gap-3">
-                    <div>
-                      <label class="block text-xs font-bold text-slate-300 mb-1">Harga Jual (Rp) *</label>
-                      <input id="modInputPrice" type="number" min="0" required placeholder="35000" oninput="autoToggleDiscountBadgeFromPrices()" class="w-full px-3.5 py-2.5 rounded-xl bg-hd-card border border-hd-border focus:border-hd-green focus:outline-none text-white" />
+                  <div id="modPaidPriceRow" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Harga Jual / Promo (Rp) *</label>
+                        <input id="modInputPrice" type="number" min="0" required placeholder="35000" oninput="autoToggleDiscountBadgeFromPrices()" class="w-full px-3.5 py-2.5 rounded-xl bg-hd-card border border-hd-border focus:border-hd-green focus:outline-none text-white" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Harga Normal / Coret (Rp)</label>
+                        <input id="modInputOrigPrice" type="number" min="0" placeholder="50000" oninput="autoToggleDiscountBadgeFromPrices()" class="w-full px-3.5 py-2.5 rounded-xl bg-hd-card border border-hd-border focus:border-hd-green focus:outline-none text-white" />
+                      </div>
                     </div>
                     <div>
-                      <label class="block text-xs font-bold text-slate-300 mb-1">Harga Coret (Opsional)</label>
-                      <input id="modInputOrigPrice" type="number" min="0" placeholder="50000" oninput="autoToggleDiscountBadgeFromPrices()" class="w-full px-3.5 py-2.5 rounded-xl bg-hd-card border border-hd-border focus:border-hd-green focus:outline-none text-white" />
+                      <label class="block text-xs font-bold text-amber-300 mb-1">
+                        <i class="fa-solid fa-fire mr-1"></i> Diskon Khusus Berapa Pembeli Pertama (0 = Berlaku Terus)
+                      </label>
+                      <input id="modInputDiscountLimit" type="number" min="0" value="0" placeholder="Misal: 5" oninput="autoToggleDiscountBadgeFromPrices()" class="w-full px-3.5 py-2 rounded-xl bg-hd-card border border-amber-500/40 focus:border-hd-green focus:outline-none text-white text-xs" />
+                      <p id="modDiscountQuotaInfo" class="text-[11px] text-slate-400 mt-1">
+                        Jika jumlah terjual mencapai batas ini, harga otomatis kembali menjadi <strong>Harga Normal / Coret</strong>.
+                      </p>
                     </div>
                   </div>
 
@@ -852,6 +863,24 @@
                       <input id="modBadgeLimited" type="checkbox" class="rounded accent-rose-500" />
                       <span>Limited</span>
                     </label>
+                  </div>
+                </div>
+
+                <!-- Menu Add-On Paket Tambahan (Opsional) -->
+                <div class="p-3.5 rounded-2xl bg-hd-surface border border-hd-border space-y-2.5">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div>
+                      <label class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-puzzle-piece text-sky-400"></i> Menu Add-On Paket (Opsional)
+                      </label>
+                      <p class="text-[11px] text-slate-400">Tambahkan paket tambahan di dalam postingan agar pembeli bisa memilih &amp; harga otomatis menyesuaikan.</p>
+                    </div>
+                    <button type="button" onclick="addAdminModAddonRow()" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-extrabold text-[11px] flex items-center gap-1.5 transition shrink-0">
+                      <i class="fa-solid fa-plus"></i> Tambah Add-On
+                    </button>
+                  </div>
+                  <div id="adminModAddonsList" class="space-y-2">
+                    <!-- Diisi dinamis oleh renderAdminModAddonsList() -->
                   </div>
                 </div>
 
@@ -1431,6 +1460,7 @@
                 <p id="detailPrice" class="font-display text-3xl sm:text-4xl font-extrabold text-hd-greenGlow leading-none">
                   Rp 0
                 </p>
+                <p id="detailPromoQuotaText" class="hidden text-[11px] font-bold text-amber-300 mt-1.5"></p>
               </div>
               <span id="detailDiscountPill" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-400 text-xs font-extrabold">
                 HEMAT 20%
@@ -1467,6 +1497,19 @@
                   <p id="detailSold" class="font-bold text-white truncate">0 terjual</p>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- Menu Pilih Add-On Paket (Muncul jika produk memiliki add-on) -->
+          <div id="detailAddonsBox" class="hidden p-4 rounded-2xl bg-hd-surface border border-sky-500/35 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-puzzle-piece text-sky-400"></i> Pilih Add-On Paket (Opsional)
+              </p>
+              <span id="detailAddonsSubtotalBadge" class="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 text-[11px] font-extrabold">Opsional</span>
+            </div>
+            <div id="detailAddonsList" class="space-y-2">
+              <!-- Diisi dinamis oleh renderDetailAddonsSelector() -->
             </div>
           </div>
 
@@ -2113,6 +2156,8 @@
     let selectedBankId = null;
     let selectedReviewRating = 5;
     let formModImages = [];
+    let formModAddons = [];
+    let selectedDetailAddonIds = [];
     let isBackendLoggedIn = false;
     let confirmCallback = null;
 
@@ -2204,12 +2249,47 @@
       return !mod.unlimitedStock && (Number(mod.stock) || 0) <= 0;
     }
 
+    function getFirstBuyerPromoState(mod) {
+      if (!mod || isModFree(mod)) {
+        return { hasLimit: false, active: false, exhausted: false, limit: 0, sold: 0, remaining: 0 };
+      }
+      const limit = Math.max(0, Number(mod.discountLimit) || 0);
+      const sold = Math.max(0, Number(mod.sold) || 0);
+      const basePrice = Math.max(0, Number(mod.price) || 0);
+      const normalPrice = Math.max(0, Number(mod.origPrice) || 0);
+      if (limit <= 0 || normalPrice <= basePrice) {
+        return { hasLimit: false, active: false, exhausted: false, limit: 0, sold, remaining: 0 };
+      }
+      const remaining = Math.max(0, limit - sold);
+      return {
+        hasLimit: true,
+        active: sold < limit,
+        exhausted: sold >= limit,
+        limit,
+        sold,
+        remaining
+      };
+    }
+
+    function getEffectiveModPrice(mod) {
+      if (!mod || isModFree(mod)) return 0;
+      const basePrice = Math.max(0, Number(mod.price) || 0);
+      const normalPrice = Math.max(0, Number(mod.origPrice) || 0);
+      const promo = getFirstBuyerPromoState(mod);
+      if (promo.exhausted && normalPrice > basePrice) {
+        return normalPrice;
+      }
+      return basePrice;
+    }
+
     function getDiscountPercent(mod) {
-      if (isModFree(mod)) return 0;
+      if (!mod || isModFree(mod)) return 0;
+      const promo = getFirstBuyerPromoState(mod);
+      if (promo.exhausted) return 0;
       const orig = Number(mod.origPrice) || 0;
-      const price = Number(mod.price) || 0;
-      if (orig > price && orig > 0) {
-        return Math.round(((orig - price) / orig) * 100);
+      const activePrice = getEffectiveModPrice(mod);
+      if (orig > activePrice && orig > 0) {
+        return Math.round(((orig - activePrice) / orig) * 100);
       }
       return 0;
     }
@@ -2217,12 +2297,25 @@
     function getModBadges(mod) {
       const b = (mod && mod.badges) || {};
       const discPct = getDiscountPercent(mod);
+      const promo = getFirstBuyerPromoState(mod);
       return {
-        discount: typeof b.discount === 'boolean' ? b.discount : discPct > 0,
+        discount: promo.exhausted ? false : (typeof b.discount === 'boolean' ? b.discount : discPct > 0),
         free: typeof b.free === 'boolean' ? b.free : isModFree(mod),
         limited: !!b.limited,
         discountPct: discPct
       };
+    }
+
+    function renderFirstBuyerPromoPillHtml(mod) {
+      const promo = getFirstBuyerPromoState(mod);
+      if (!promo.active) return '';
+      return `<span class="px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold keep-dark-text"><i class="fa-solid fa-fire mr-1"></i>Sisa ${promo.remaining}/${promo.limit} Promo</span>`;
+    }
+
+    function renderAddonsCountBadgeHtml(mod) {
+      const cnt = Array.isArray(mod && mod.addons) ? mod.addons.filter(a => a && a.name).length : 0;
+      if (!cnt) return '';
+      return `<span class="px-2 py-0.5 rounded-lg bg-sky-500 text-slate-950 text-[10px] font-extrabold keep-dark-text"><i class="fa-solid fa-puzzle-piece mr-1"></i>+${cnt} Add-On</span>`;
     }
 
     function renderModThumbnailBadgesHtml(mod) {
@@ -2484,11 +2577,13 @@
       const mainSoldOut = isModSoldOut(heroMain);
       const mainImg = (heroMain.images && heroMain.images[0]) || 'https://placehold.co/800x500/121821/4ade80?text=HDMod+FS22';
       const mainIsFree = isModFree(heroMain);
+      const mainEffectivePrice = getEffectiveModPrice(heroMain);
 
       const renderSideCard = (mod, tagLabel, tagColor, isWide = false) => {
         const img = (mod.images && mod.images[0]) || 'https://placehold.co/600x400/121821/4ade80?text=HDMod+FS22';
         const soldOut = isModSoldOut(mod);
         const freeMode = isModFree(mod);
+        const sideEffectivePrice = getEffectiveModPrice(mod);
         return `
           <div
             onclick="openModDetail('${escapeJsAttr(mod.id)}')"
@@ -2504,6 +2599,8 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-2 py-0.5 rounded-md ${tagColor} text-[10px] font-extrabold uppercase tracking-wider">${tagLabel}</span>
                   ${renderModThumbnailBadgesHtml(mod)}
+                  ${renderFirstBuyerPromoPillHtml(mod)}
+                  ${renderAddonsCountBadgeHtml(mod)}
                 </div>
                 <span class="text-[11px] font-bold text-slate-200"><i class="fa-regular fa-eye mr-1 text-sky-400"></i>${Number(mod.views) || 0}</span>
               </div>
@@ -2511,7 +2608,7 @@
                 ${escapeHtml(mod.title)}
               </h3>
               <div class="flex items-center justify-between gap-2 pt-0.5">
-                <span class="font-display text-lg font-extrabold text-hd-greenGlow">${freeMode ? 'GRATIS' : formatRp(mod.price)}</span>
+                <span class="font-display text-lg font-extrabold text-hd-greenGlow">${freeMode ? 'GRATIS' : formatRp(sideEffectivePrice)}</span>
                 <span class="text-[11px] text-amber-300 font-bold"><i class="fa-solid fa-bag-shopping mr-1"></i>${freeMode ? (Number(mod.downloadCount) || 0) + ' unduh' : (Number(mod.sold) || 0) + ' terjual'}</span>
               </div>
             </div>
@@ -2536,6 +2633,8 @@
                 <i class="fa-solid fa-trophy mr-1"></i> #1 Paling Banyak Dibeli
               </span>
               ${renderModThumbnailBadgesHtml(heroMain)}
+              ${renderFirstBuyerPromoPillHtml(heroMain)}
+              ${renderAddonsCountBadgeHtml(heroMain)}
               <span class="px-2 py-1 rounded-lg bg-black/50 border border-white/15 text-xs font-bold text-slate-200">
                 <i class="fa-solid fa-bag-shopping text-hd-greenGlow mr-1"></i>${mainIsFree ? (Number(heroMain.downloadCount) || 0) + ' unduh' : (Number(heroMain.sold) || 0) + ' terjual'}
               </span>
@@ -2551,8 +2650,8 @@
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
               <div class="flex items-baseline gap-2">
-                <span class="font-display text-3xl font-extrabold text-hd-greenGlow">${mainIsFree ? 'GRATIS' : formatRp(heroMain.price)}</span>
-                ${!mainIsFree && Number(heroMain.origPrice) > Number(heroMain.price) ? `<span class="text-xs text-slate-300 line-through">${formatRp(heroMain.origPrice)}</span>` : ''}
+                <span class="font-display text-3xl font-extrabold text-hd-greenGlow">${mainIsFree ? 'GRATIS' : formatRp(mainEffectivePrice)}</span>
+                ${!mainIsFree && Number(heroMain.origPrice) > mainEffectivePrice && getDiscountPercent(heroMain) > 0 ? `<span class="text-xs text-slate-300 line-through">${formatRp(heroMain.origPrice)}</span>` : ''}
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="event.stopPropagation(); shareMod('${escapeJsAttr(heroMain.id)}')" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center backdrop-blur-sm transition" title="Salin Link Share">
@@ -2761,8 +2860,8 @@
       if (sortBy === 'bestseller') list.sort((a, b) => (Number(b.sold) || 0) - (Number(a.sold) || 0));
       else if (sortBy === 'popular') list.sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
       else if (sortBy === 'discount') list.sort((a, b) => getDiscountPercent(b) - getDiscountPercent(a));
-      else if (sortBy === 'price-asc') list.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
-      else if (sortBy === 'price-desc') list.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+      else if (sortBy === 'price-asc') list.sort((a, b) => getEffectiveModPrice(a) - getEffectiveModPrice(b));
+      else if (sortBy === 'price-desc') list.sort((a, b) => getEffectiveModPrice(b) - getEffectiveModPrice(a));
 
       if (countBadge) countBadge.textContent = `Menampilkan ${list.length} produk`;
 
@@ -2802,6 +2901,8 @@
                   ${escapeHtml(m.category)}
                 </span>
                 ${renderModThumbnailBadgesHtml(m)}
+                ${renderFirstBuyerPromoPillHtml(m)}
+                ${renderAddonsCountBadgeHtml(m)}
                 ${freeQuotaPill}
                 ${lowStock ? `<span class="px-2 py-0.5 rounded-lg bg-red-600 text-white text-[10px] font-extrabold">Sisa ${m.stock}!</span>` : ''}
               </div>
@@ -2833,8 +2934,8 @@
               <!-- Harga & Tombol -->
               <div class="pt-2 mt-auto border-t border-hd-border flex items-end justify-between gap-2">
                 <div>
-                  ${!freeMode && Number(m.origPrice) > Number(m.price) ? `<p class="text-[11px] text-slate-400 line-through">${formatRp(m.origPrice)}</p>` : ''}
-                  <p class="font-display text-2xl font-extrabold text-hd-greenGlow leading-none">${freeMode ? 'GRATIS' : formatRp(m.price)}</p>
+                  ${!freeMode && Number(m.origPrice) > getEffectiveModPrice(m) && getDiscountPercent(m) > 0 ? `<p class="text-[11px] text-slate-400 line-through">${formatRp(m.origPrice)}</p>` : ''}
+                  <p class="font-display text-2xl font-extrabold text-hd-greenGlow leading-none">${freeMode ? 'GRATIS' : formatRp(getEffectiveModPrice(m))}</p>
                 </div>
 
                 <div class="flex items-center gap-1.5">
@@ -3099,9 +3200,109 @@
       return `<div class="p-6 text-center text-slate-300 text-xs space-y-3"><p>Video preview tersedia pada tautan eksternal:</p><a href="${escapeHtml(clean)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-hd-green text-slate-950 font-extrabold keep-dark-text"><i class="fa-solid fa-arrow-up-right-from-square"></i> Tonton Video Preview</a></div>`;
     }
 
+    function getSelectedDetailAddons(mod) {
+      if (!mod || !Array.isArray(mod.addons)) return [];
+      const set = new Set(selectedDetailAddonIds || []);
+      return mod.addons.filter(a => a && a.name && set.has(a.id));
+    }
+
+    function renderDetailAddonsSelector(mod) {
+      const box = document.getElementById('detailAddonsBox');
+      const listEl = document.getElementById('detailAddonsList');
+      if (!box || !listEl) return;
+
+      const addons = Array.isArray(mod && mod.addons) ? mod.addons.filter(a => a && a.name) : [];
+      if (!addons.length) {
+        box.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      const selectedSet = new Set(selectedDetailAddonIds || []);
+      listEl.innerHTML = addons.map(addon => {
+        const checked = selectedSet.has(addon.id);
+        return `
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl border cursor-pointer transition text-xs ${checked ? 'border-sky-400 bg-sky-500/15' : 'border-hd-border bg-hd-card hover:border-sky-500/50'}">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleDetailModAddon('${escapeJsAttr(addon.id)}')" class="rounded accent-sky-400 shrink-0" />
+              <span class="font-bold text-white truncate">${escapeHtml(addon.name)}</span>
+            </span>
+            <span class="font-extrabold text-sky-300 shrink-0">+ ${formatRp(addon.price)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleDetailModAddon(addonId) {
+      const idx = selectedDetailAddonIds.indexOf(addonId);
+      if (idx === -1) selectedDetailAddonIds.push(addonId);
+      else selectedDetailAddonIds.splice(idx, 1);
+
+      const mod = modsData.find(m => m.id === currentDetailModId);
+      if (mod) {
+        renderDetailAddonsSelector(mod);
+        syncDetailModalStockUi(mod);
+      }
+    }
+
+    function updateDetailPriceAndPromoUi(mod) {
+      if (!mod) return;
+      const freeMode = isModFree(mod);
+      const disc = getDiscountPercent(mod);
+      const promo = getFirstBuyerPromoState(mod);
+      const selectedAddons = getSelectedDetailAddons(mod);
+      const addonsSum = selectedAddons.reduce((s, a) => s + (Math.max(0, Number(a.price) || 0)), 0);
+      const effectiveBase = getEffectiveModPrice(mod);
+      const totalPrice = effectiveBase + addonsSum;
+
+      const addonsBadge = document.getElementById('detailAddonsSubtotalBadge');
+      if (addonsBadge) {
+        addonsBadge.textContent = addonsSum > 0 ? `+ ${formatRp(addonsSum)}` : 'Opsional';
+      }
+
+      const priceEl = document.getElementById('detailPrice');
+      if (priceEl) {
+        priceEl.textContent = (freeMode && addonsSum === 0) ? 'GRATIS (FREE)' : formatRp(totalPrice);
+      }
+
+      const origEl = document.getElementById('detailOrigPrice');
+      const discPill = document.getElementById('detailDiscountPill');
+      if (origEl && discPill) {
+        if (!freeMode && disc > 0) {
+          origEl.textContent = formatRp((Number(mod.origPrice) || 0) + addonsSum);
+          origEl.classList.remove('hidden');
+          discPill.textContent = `HEMAT ${disc}%`;
+          discPill.classList.remove('hidden');
+        } else if (getModBadges(mod).limited) {
+          origEl.classList.add('hidden');
+          discPill.textContent = 'LIMITED EDITION';
+          discPill.classList.remove('hidden');
+        } else {
+          origEl.classList.add('hidden');
+          discPill.classList.add('hidden');
+        }
+      }
+
+      const promoEl = document.getElementById('detailPromoQuotaText');
+      if (promoEl) {
+        if (promo.active) {
+          promoEl.className = 'text-[11px] font-bold text-amber-300 mt-1.5';
+          promoEl.textContent = `Harga diskon khusus ${promo.limit} pembeli pertama (tersisa ${promo.remaining} kuota)`;
+        } else if (promo.exhausted) {
+          promoEl.className = 'text-[11px] font-bold text-slate-400 mt-1.5';
+          promoEl.textContent = `Kuota promo ${promo.limit} pembeli pertama sudah habis — harga kembali normal`;
+        } else {
+          promoEl.className = 'hidden text-[11px] font-bold text-amber-300 mt-1.5';
+          promoEl.textContent = '';
+        }
+      }
+    }
+
     function renderDetailActionButtonsHtml(mod) {
       const freeMode = isModFree(mod);
       const soldOut = isModSoldOut(mod);
+      const selectedAddons = getSelectedDetailAddons(mod);
       if (soldOut && freeMode) {
         return `
           <button type="button" disabled class="col-span-2 py-3.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 font-extrabold text-sm flex items-center justify-center gap-2 cursor-not-allowed">
@@ -3116,7 +3317,7 @@
           </button>
         `;
       }
-      if (freeMode) {
+      if (freeMode && selectedAddons.length === 0) {
         return `
           <button type="button" onclick="downloadFreeMod('${escapeJsAttr(mod.id)}')" class="col-span-2 py-3.5 rounded-xl bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-500 hover:to-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg transition keep-dark-text">
             <i class="fa-solid fa-download text-base"></i> Download Gratis Sekarang
@@ -3124,10 +3325,10 @@
         `;
       }
       return `
-        <button type="button" onclick="addToCart('${escapeJsAttr(mod.id)}')" class="py-3 rounded-xl bg-hd-surface hover:bg-hd-border border border-hd-green/50 text-hd-greenGlow font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+        <button type="button" onclick="addToCart('${escapeJsAttr(mod.id)}', selectedDetailAddonIds)" class="py-3 rounded-xl bg-hd-surface hover:bg-hd-border border border-hd-green/50 text-hd-greenGlow font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
           <i class="fa-solid fa-cart-plus"></i> + Keranjang
         </button>
-        <button type="button" onclick="buyNowMod('${escapeJsAttr(mod.id)}')" class="py-3 rounded-xl bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-500 hover:to-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-lg transition keep-dark-text">
+        <button type="button" onclick="buyNowMod('${escapeJsAttr(mod.id)}', selectedDetailAddonIds)" class="py-3 rounded-xl bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-500 hover:to-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-lg transition keep-dark-text">
           <i class="fa-solid fa-bolt"></i> Beli Sekarang
         </button>
       `;
@@ -3162,6 +3363,8 @@
       const overlayText = document.getElementById('detailSoldOutOverlayText');
       if (overlayText) overlayText.textContent = freeMode ? 'EVENT BERAKHIR' : 'SOLD OUT';
 
+      updateDetailPriceAndPromoUi(mod);
+
       const actionBox = document.getElementById('detailActionButtons');
       if (actionBox) actionBox.innerHTML = renderDetailActionButtonsHtml(mod);
     }
@@ -3170,6 +3373,7 @@
       const mod = modsData.find(m => m.id === modId);
       if (!mod) return;
       currentDetailModId = mod.id;
+      selectedDetailAddonIds = [];
 
       // Tambah statistik dilihat
       mod.views = (Number(mod.views) || 0) + 1;
@@ -3180,30 +3384,14 @@
 
       const imgs = (mod.images && mod.images.length) ? mod.images : ['https://placehold.co/800x450/121821/4ade80?text=HDMod+FS22'];
       const freeMode = isModFree(mod);
-      const disc = getDiscountPercent(mod);
       const maxD = Number(mod.maxDownloads) || 0;
       const dlCount = Number(mod.downloadCount) || 0;
 
       document.getElementById('detailCategory').textContent = mod.category || 'MOD';
       document.getElementById('detailRatingBadge').innerHTML = `<i class="fa-solid fa-star text-[10px] mr-0.5"></i> ${Number(mod.rating || 4.9).toFixed(1)}`;
       document.getElementById('detailTitle').textContent = mod.title;
-      document.getElementById('detailPrice').textContent = freeMode ? 'GRATIS (FREE)' : formatRp(mod.price);
-
-      const origEl = document.getElementById('detailOrigPrice');
-      const discPill = document.getElementById('detailDiscountPill');
-      if (!freeMode && disc > 0) {
-        origEl.textContent = formatRp(mod.origPrice);
-        origEl.classList.remove('hidden');
-        discPill.textContent = `HEMAT ${disc}%`;
-        discPill.classList.remove('hidden');
-      } else if (getModBadges(mod).limited) {
-        origEl.classList.add('hidden');
-        discPill.textContent = 'LIMITED EDITION';
-        discPill.classList.remove('hidden');
-      } else {
-        origEl.classList.add('hidden');
-        discPill.classList.add('hidden');
-      }
+      renderDetailAddonsSelector(mod);
+      updateDetailPriceAndPromoUi(mod);
 
       document.getElementById('detailVersion').textContent = mod.version || 'FS22 v1.11+';
       document.getElementById('detailSize').textContent = mod.size || '100 MB (.zip)';
@@ -3324,10 +3512,36 @@
     /* =========================================================================
        6. KERANJANG BELANJA & CHECKOUT (VOUCHER + QRIS + TRANSFER + WA)
     ========================================================================= */
-    function addToCart(modId) {
+    function buildCartKey(modId, addonIds = []) {
+      const cleanIds = Array.isArray(addonIds) ? [...new Set(addonIds.filter(Boolean))].sort() : [];
+      return `${modId}::${cleanIds.join(',')}`;
+    }
+
+    function normalizeCartEntry(entry) {
+      if (typeof entry === 'string') {
+        return { cartKey: buildCartKey(entry, []), modId: entry, addonIds: [] };
+      }
+      if (entry && typeof entry === 'object' && entry.modId) {
+        const cleanIds = Array.isArray(entry.addonIds) ? [...new Set(entry.addonIds.filter(Boolean))].sort() : [];
+        return {
+          cartKey: entry.cartKey || buildCartKey(entry.modId, cleanIds),
+          modId: entry.modId,
+          addonIds: cleanIds
+        };
+      }
+      return null;
+    }
+
+    function addToCart(modId, addonIds = []) {
       const mod = modsData.find(m => m.id === modId);
       if (!mod) return;
-      if (isModFree(mod)) {
+
+      const validAddonSet = new Set((mod.addons || []).filter(a => a && a.name).map(a => a.id));
+      const cleanAddonIds = Array.isArray(addonIds)
+        ? [...new Set(addonIds.filter(id => validAddonSet.has(id)))].sort()
+        : [];
+
+      if (isModFree(mod) && cleanAddonIds.length === 0) {
         downloadFreeMod(mod.id);
         return;
       }
@@ -3335,11 +3549,15 @@
         showToast('Maaf, stok produk ini sedang SOLD OUT.', 'error');
         return;
       }
-      if (cartItems.includes(modId)) {
-        showToast(`"${mod.title}" sudah ada di keranjang Anda.`, 'info');
+
+      cartItems = cartItems.map(normalizeCartEntry).filter(Boolean);
+      const cartKey = buildCartKey(modId, cleanAddonIds);
+      if (cartItems.some(c => c.cartKey === cartKey)) {
+        showToast(`"${mod.title}"${cleanAddonIds.length ? ' (dengan add-on pilihan)' : ''} sudah ada di keranjang Anda.`, 'info');
         return;
       }
-      cartItems.push(modId);
+
+      cartItems.push({ cartKey, modId, addonIds: cleanAddonIds });
       saveJSON(STORAGE_KEYS.cart, cartItems);
 
       analyticsData.totalCartAdds = (Number(analyticsData.totalCartAdds) || 0) + 1;
@@ -3347,14 +3565,27 @@
       syncCloudAction('track_cart', {});
 
       renderCart();
-      showToast(`"${mod.title}" ditambahkan ke keranjang!`, 'success');
+      showToast(`"${mod.title}"${cleanAddonIds.length ? ` (+${cleanAddonIds.length} add-on)` : ''} ditambahkan ke keranjang!`, 'success');
     }
 
-    function buyNowMod(modId) {
+    function buyNowMod(modId, addonIds = []) {
       const mod = modsData.find(m => m.id === modId);
       if (!mod || isModSoldOut(mod)) return;
-      if (!cartItems.includes(modId)) {
-        cartItems.push(modId);
+
+      const validAddonSet = new Set((mod.addons || []).filter(a => a && a.name).map(a => a.id));
+      const cleanAddonIds = Array.isArray(addonIds)
+        ? [...new Set(addonIds.filter(id => validAddonSet.has(id)))].sort()
+        : [];
+
+      if (isModFree(mod) && cleanAddonIds.length === 0) {
+        downloadFreeMod(mod.id);
+        return;
+      }
+
+      cartItems = cartItems.map(normalizeCartEntry).filter(Boolean);
+      const cartKey = buildCartKey(modId, cleanAddonIds);
+      if (!cartItems.some(c => c.cartKey === cartKey)) {
+        cartItems.push({ cartKey, modId, addonIds: cleanAddonIds });
         saveJSON(STORAGE_KEYS.cart, cartItems);
         renderCart();
       }
@@ -3362,16 +3593,42 @@
       openCheckoutModal();
     }
 
-    function removeFromCart(modId) {
-      cartItems = cartItems.filter(id => id !== modId);
+    function removeFromCart(cartKey) {
+      cartItems = cartItems
+        .map(normalizeCartEntry)
+        .filter(c => c && c.cartKey !== cartKey && c.modId !== cartKey);
       saveJSON(STORAGE_KEYS.cart, cartItems);
       renderCart();
     }
 
     function getValidCartProducts() {
       return cartItems
-        .map(id => modsData.find(m => m.id === id))
-        .filter(m => m && !isModSoldOut(m));
+        .map(normalizeCartEntry)
+        .filter(Boolean)
+        .map(entry => {
+          const mod = modsData.find(m => m.id === entry.modId);
+          if (!mod || isModSoldOut(mod)) return null;
+          const addonMap = new Map((mod.addons || []).filter(a => a && a.name).map(a => [a.id, a]));
+          const selectedAddons = entry.addonIds
+            .map(id => addonMap.get(id))
+            .filter(Boolean)
+            .map(a => ({ id: a.id, name: a.name, price: Math.max(0, Number(a.price) || 0) }));
+          const addonsTotal = selectedAddons.reduce((s, a) => s + a.price, 0);
+          const basePrice = getEffectiveModPrice(mod);
+          if (isModFree(mod) && selectedAddons.length === 0) return null;
+          return {
+            cartKey: entry.cartKey,
+            id: mod.id,
+            title: mod.title,
+            category: mod.category || 'Mod',
+            images: mod.images,
+            basePrice,
+            selectedAddons,
+            addonsTotal,
+            price: basePrice + addonsTotal
+          };
+        })
+        .filter(Boolean);
     }
 
     function renderCart() {
@@ -3402,14 +3659,18 @@
       if (btnCheckout) btnCheckout.disabled = false;
       listEl.innerHTML = validItems.map(m => {
         const img = (m.images && m.images[0]) || 'https://placehold.co/120x80/121821/4ade80?text=FS22';
+        const addonsHtml = m.selectedAddons.length
+          ? `<div class="mt-1 space-y-0.5">${m.selectedAddons.map(a => `<p class="text-[10px] text-sky-300 font-semibold truncate">+ ${escapeHtml(a.name)} (${formatRp(a.price)})</p>`).join('')}</div>`
+          : '';
         return `
           <div class="flex items-center gap-3 p-3 rounded-2xl bg-hd-surface border border-hd-border">
             <img src="${escapeHtml(img)}" alt="${escapeHtml(m.title)}" class="w-16 h-12 rounded-xl object-cover shrink-0" />
             <div class="min-w-0 flex-1">
               <p class="text-xs font-bold text-white line-clamp-1">${escapeHtml(m.title)}</p>
+              ${addonsHtml}
               <p class="text-sm font-extrabold text-hd-greenGlow mt-0.5">${formatRp(m.price)}</p>
             </div>
-            <button type="button" onclick="removeFromCart('${escapeJsAttr(m.id)}')" class="w-8 h-8 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 flex items-center justify-center shrink-0">
+            <button type="button" onclick="removeFromCart('${escapeJsAttr(m.cartKey)}')" class="w-8 h-8 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 flex items-center justify-center shrink-0">
               <i class="fa-solid fa-trash-can text-xs"></i>
             </button>
           </div>
@@ -3470,12 +3731,20 @@
     function renderCheckoutView() {
       const { items, subtotal, discount, finalTotal, validVoucher } = calculateCheckoutTotals();
 
-      document.getElementById('checkoutItemsSummary').innerHTML = items.map(m => `
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="text-slate-200 truncate">&bull; ${escapeHtml(m.title)}</span>
-          <span class="font-bold text-white shrink-0">${formatRp(m.price)}</span>
-        </div>
-      `).join('');
+      document.getElementById('checkoutItemsSummary').innerHTML = items.map(m => {
+        const addonsHtml = m.selectedAddons.length
+          ? `<div class="pl-3 mt-0.5 space-y-0.5">${m.selectedAddons.map(a => `<p class="text-[11px] text-sky-300">+ ${escapeHtml(a.name)} (${formatRp(a.price)})</p>`).join('')}</div>`
+          : '';
+        return `
+          <div class="space-y-0.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-200 truncate">&bull; ${escapeHtml(m.title)}</span>
+              <span class="font-bold text-white shrink-0">${formatRp(m.price)}</span>
+            </div>
+            ${addonsHtml}
+          </div>
+        `;
+      }).join('');
 
       document.getElementById('checkoutSubtotalText').textContent = formatRp(subtotal);
       document.getElementById('checkoutFinalTotalText').textContent = formatRp(finalTotal);
@@ -3644,7 +3913,7 @@
         id: orderCode,
         time: `Hari ini, ${nowTime}`,
         buyer: buyerName,
-        items: items.map(i => i.title),
+        items: items.map(i => i.selectedAddons.length ? `${i.title} [+ ${i.selectedAddons.map(a => a.name).join(', ')}]` : i.title),
         method: payLabel,
         voucher: validVoucher ? validVoucher.code : '-',
         total: finalTotal
@@ -3677,7 +3946,8 @@
       const storeTitle = (settingsData.storeName || 'HDMod FS22').toUpperCase();
       const receiptItemBlock = items.map((it, idx) => {
         const cleanTitle = String(it.title || '').slice(0, 38);
-        return `${idx + 1}. ${cleanTitle}\n   [${it.category || 'Mod'}] -> ${formatRp(it.price)}`;
+        const addonLines = (it.selectedAddons || []).map(a => `\n   + Add-On: ${String(a.name).slice(0, 32)} (+${formatRp(a.price)})`).join('');
+        return `${idx + 1}. ${cleanTitle}\n   [${it.category || 'Mod'}] -> ${formatRp(it.price)}${addonLines}`;
       }).join('\n');
 
       const receiptLines = [
@@ -3709,7 +3979,13 @@
         buyerName,
         buyerNote,
         payLabel,
-        items: items.map(it => ({ title: it.title, category: it.category || 'Mod', price: it.price })),
+        items: items.map(it => ({
+          title: it.title,
+          category: it.category || 'Mod',
+          basePrice: it.basePrice,
+          addons: it.selectedAddons || [],
+          price: it.price
+        })),
         subtotal,
         discount,
         voucherCode: validVoucher ? validVoucher.code : '',
@@ -3739,15 +4015,21 @@
       if (!receipt) return;
       const box = document.getElementById('receiptPaperPreview');
       if (box) {
-        const itemsHtml = receipt.items.map((it, idx) => `
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <p class="font-bold text-slate-900 leading-snug">${idx + 1}. ${escapeHtml(it.title)}</p>
-              <p class="text-[10px] text-slate-500">${escapeHtml(it.category)}</p>
+        const itemsHtml = receipt.items.map((it, idx) => {
+          const addonsHtml = Array.isArray(it.addons) && it.addons.length
+            ? it.addons.map(a => `<p class="text-[10px] text-sky-700 font-semibold">+ Add-On: ${escapeHtml(a.name)} (+${formatRp(a.price)})</p>`).join('')
+            : '';
+          return `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-slate-900 leading-snug">${idx + 1}. ${escapeHtml(it.title)}</p>
+                <p class="text-[10px] text-slate-500">${escapeHtml(it.category)}</p>
+                ${addonsHtml}
+              </div>
+              <span class="font-bold text-slate-900 shrink-0">${formatRp(it.price)}</span>
             </div>
-            <span class="font-bold text-slate-900 shrink-0">${formatRp(it.price)}</span>
-          </div>
-        `).join('');
+          `;
+        }).join('');
 
         const logoSrc = (settingsData.logoUrl || '').trim() || DEFAULT_BRAND_LOGO_DATA;
 
@@ -3809,7 +4091,8 @@
       const pad = 36;
       const lineH = 26;
       const headerH = 148;
-      const estHeight = headerH + 390 + r.items.length * 46 + (r.voucherCode ? 30 : 0) + (r.buyerNote ? 36 : 0);
+      const extraAddonLines = r.items.reduce((sum, it) => sum + ((Array.isArray(it.addons) ? it.addons.length : 0)), 0);
+      const estHeight = headerH + 390 + r.items.length * 46 + extraAddonLines * 20 + (r.voucherCode ? 30 : 0) + (r.buyerNote ? 36 : 0);
 
       const canvas = document.createElement('canvas');
       canvas.width = width;
@@ -3890,6 +4173,15 @@
         ctx.fillStyle = '#64748b';
         ctx.fillText(`   [${it.category}]`, pad, y - 6);
         y += 18;
+        if (Array.isArray(it.addons) && it.addons.length) {
+          it.addons.forEach(a => {
+            ctx.textAlign = 'left';
+            ctx.font = '11px monospace';
+            ctx.fillStyle = '#0369a1';
+            ctx.fillText(`   + ${String(a.name).slice(0, 30)} (+${formatRp(a.price)})`, pad, y - 4);
+            y += 18;
+          });
+        }
       });
 
       drawDashed(y);
@@ -4045,6 +4337,7 @@
       if (tabName === 'mods') {
         renderAdminModsList();
         renderModImagesPreview();
+        renderAdminModAddonsList();
       }
       if (tabName === 'vouchers') renderAdminVouchers();
       if (tabName === 'settings') renderAdminSettingsForm();
@@ -4055,6 +4348,7 @@
       renderAdminStats();
       renderAdminModsList();
       renderModImagesPreview();
+      renderAdminModAddonsList();
       renderAdminVouchers();
       renderAdminSettingsForm();
       renderAdminDatabasePanel();
@@ -4249,6 +4543,8 @@
       if (isFree) {
         priceInp.value = 0;
         origInp.value = '';
+        const dlLim = document.getElementById('modInputDiscountLimit');
+        if (dlLim) dlLim.value = '0';
         priceInp.required = false;
         dlUrlInp.required = true;
         paidRow.classList.add('opacity-50', 'pointer-events-none');
@@ -4264,6 +4560,40 @@
         stockRow.classList.remove('hidden');
         document.getElementById('modBadgeFree').checked = false;
       }
+      updateAdminDiscountQuotaHint();
+    }
+
+    function updateAdminDiscountQuotaHint() {
+      const infoEl = document.getElementById('modDiscountQuotaInfo');
+      if (!infoEl) return;
+      const isFree = document.getElementById('modInputIsFree')?.checked;
+      if (isFree) {
+        infoEl.className = 'text-[11px] text-slate-400 mt-1';
+        infoEl.textContent = 'Tidak berlaku untuk produk Free.';
+        return;
+      }
+      const price = Number(document.getElementById('modInputPrice')?.value) || 0;
+      const orig = Number(document.getElementById('modInputOrigPrice')?.value) || 0;
+      const limit = Math.max(0, Number(document.getElementById('modInputDiscountLimit')?.value) || 0);
+      const editId = document.getElementById('modInputId')?.value;
+      const existing = editId ? modsData.find(x => x.id === editId) : null;
+      const sold = existing ? (Math.max(0, Number(existing.sold) || 0)) : 0;
+
+      if (limit > 0 && orig <= price) {
+        infoEl.className = 'text-[11px] text-amber-400 font-bold mt-1';
+        infoEl.textContent = 'Isi Harga Normal / Coret lebih besar dari Harga Jual / Promo agar setelah kuota habis harga otomatis kembali ke harga normal.';
+      } else if (limit > 0 && orig > price) {
+        if (sold >= limit) {
+          infoEl.className = 'text-[11px] text-red-400 font-bold mt-1';
+          infoEl.textContent = `Kuota ${limit} pembeli pertama sudah habis (${sold} terjual) — harga aktif di katalog otomatis menjadi Harga Normal (${formatRp(orig)}).`;
+        } else {
+          infoEl.className = 'text-[11px] text-hd-greenGlow font-bold mt-1';
+          infoEl.textContent = `Promo aktif untuk ${limit - sold} dari ${limit} pembeli pertama (${sold} terjual), setelahnya otomatis menjadi ${formatRp(orig)}.`;
+        }
+      } else {
+        infoEl.className = 'text-[11px] text-slate-400 mt-1';
+        infoEl.innerHTML = 'Jika jumlah terjual mencapai batas ini, harga otomatis kembali menjadi <strong>Harga Normal / Coret</strong>.';
+      }
     }
 
     function autoToggleDiscountBadgeFromPrices() {
@@ -4271,6 +4601,61 @@
       const price = Number(document.getElementById('modInputPrice').value) || 0;
       const orig = Number(document.getElementById('modInputOrigPrice').value) || 0;
       document.getElementById('modBadgeDiscount').checked = orig > price && orig > 0;
+      updateAdminDiscountQuotaHint();
+    }
+
+    function addAdminModAddonRow(name = '', price = 0) {
+      formModAddons.push({
+        id: 'addon-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        name,
+        price: Math.max(0, Number(price) || 0)
+      });
+      renderAdminModAddonsList();
+    }
+
+    function updateAdminModAddonField(idx, field, val) {
+      if (!formModAddons[idx]) return;
+      if (field === 'price') {
+        formModAddons[idx].price = Math.max(0, Number(val) || 0);
+      } else {
+        formModAddons[idx].name = String(val || '');
+      }
+    }
+
+    function removeAdminModAddonRow(idx) {
+      formModAddons.splice(idx, 1);
+      renderAdminModAddonsList();
+    }
+
+    function renderAdminModAddonsList() {
+      const listEl = document.getElementById('adminModAddonsList');
+      if (!listEl) return;
+      if (!formModAddons.length) {
+        listEl.innerHTML = `<p class="text-[11px] text-slate-400 italic py-1">Belum ada add-on. Klik <strong>+ Tambah Add-On</strong> jika postingan menyediakan opsi paket tambahan.</p>`;
+        return;
+      }
+      listEl.innerHTML = formModAddons.map((addon, idx) => `
+        <div class="grid grid-cols-12 gap-2 items-center p-2 rounded-xl bg-hd-card border border-hd-border">
+          <input
+            type="text"
+            value="${escapeHtml(addon.name)}"
+            oninput="updateAdminModAddonField(${idx}, 'name', this.value)"
+            placeholder="Nama paket / add-on (mis: Soundpack Engine HD)"
+            class="col-span-7 px-2.5 py-2 rounded-lg bg-hd-surface border border-hd-border focus:border-sky-400 focus:outline-none text-white text-xs"
+          />
+          <input
+            type="number"
+            min="0"
+            value="${Number(addon.price) || 0}"
+            oninput="updateAdminModAddonField(${idx}, 'price', this.value)"
+            placeholder="Harga (+Rp)"
+            class="col-span-4 px-2.5 py-2 rounded-lg bg-hd-surface border border-hd-border focus:border-sky-400 focus:outline-none text-white text-xs"
+          />
+          <button type="button" onclick="removeAdminModAddonRow(${idx})" class="col-span-1 h-8 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 flex items-center justify-center text-xs" title="Hapus Add-On">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `).join('');
     }
 
     function compressImageFileToDataUrl(file, maxW = 1080, quality = 0.78, preservePng = false) {
@@ -4403,6 +4788,7 @@
       document.getElementById('modInputStock').value = '10';
       document.getElementById('modInputUnlimitedStock').checked = false;
       document.getElementById('modInputIsFree').checked = false;
+      document.getElementById('modInputDiscountLimit').value = '0';
       document.getElementById('modInputDownloadUrl').value = '';
       document.getElementById('modInputMaxDownloads').value = '0';
       uploadedFreeFileName = '';
@@ -4418,7 +4804,9 @@
       toggleModFreeState();
       toggleModStockInputState();
       formModImages = [];
+      formModAddons = [];
       renderModImagesPreview();
+      renderAdminModAddonsList();
       document.getElementById('adminModFormHeading').textContent = 'Tambah Mod / Savegame Baru';
     }
 
@@ -4435,6 +4823,7 @@
       document.getElementById('modInputIsFree').checked = freeMode;
       document.getElementById('modInputPrice').value = freeMode ? 0 : (m.price || 0);
       document.getElementById('modInputOrigPrice').value = freeMode ? '' : (m.origPrice || '');
+      document.getElementById('modInputDiscountLimit').value = freeMode ? 0 : (m.discountLimit || 0);
       document.getElementById('modInputDownloadUrl').value = m.downloadUrl || '';
       document.getElementById('modInputMaxDownloads').value = m.maxDownloads || 0;
       uploadedFreeFileName = m.downloadFileName || '';
@@ -4473,6 +4862,7 @@
       document.getElementById('modBadgeFree').checked = !!badges.free;
       document.getElementById('modBadgeLimited').checked = !!badges.limited;
       toggleModStockInputState();
+      updateAdminDiscountQuotaHint();
       document.getElementById('modInputVersion').value = m.version || 'FS22 v1.11+';
       document.getElementById('modInputVideo').value = m.videoUrl || '';
       document.getElementById('modInputDesc').value = m.desc || '';
@@ -4480,7 +4870,11 @@
       document.getElementById('modInputInstall').value = (m.installSteps || []).join('\n');
       document.getElementById('modInputUsage').value = (m.usageSteps || []).join('\n');
       formModImages = [...(m.images || [])];
+      formModAddons = Array.isArray(m.addons)
+        ? m.addons.map((a, idx) => ({ id: a.id || ('addon-' + idx + '-' + Date.now()), name: a.name || '', price: Number(a.price) || 0 }))
+        : [];
       renderModImagesPreview();
+      renderAdminModAddonsList();
       document.getElementById('adminModFormHeading').textContent = 'Edit Produk';
       document.getElementById('adminModForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -4495,8 +4889,25 @@
       const parseLines = (id) => (document.getElementById(id).value || '').split('\n').map(s => s.trim()).filter(Boolean);
       const category = document.getElementById('modInputCategory').value;
       const isFree = document.getElementById('modInputIsFree').checked || category === 'Free';
+      const priceVal = isFree ? 0 : (Math.max(0, Number(document.getElementById('modInputPrice').value) || 0));
+      const origPriceVal = isFree ? 0 : (Math.max(0, Number(document.getElementById('modInputOrigPrice').value) || 0));
+      const discountLimitVal = isFree ? 0 : (Math.max(0, Number(document.getElementById('modInputDiscountLimit').value) || 0));
+      if (!isFree && discountLimitVal > 0 && origPriceVal <= priceVal) {
+        showToast('Isi Harga Normal / Coret lebih besar dari Harga Jual / Promo jika memakai kuota diskon pembeli pertama!', 'error');
+        document.getElementById('modInputOrigPrice').focus();
+        return;
+      }
+
       const maxDownloads = isFree ? Math.max(0, Number(document.getElementById('modInputMaxDownloads').value) || 0) : 0;
       const downloadUrl = isFree ? (document.getElementById('modInputDownloadUrl').value || '').trim() : '';
+
+      const cleanAddons = formModAddons
+        .map((a, idx) => ({
+          id: a.id || ('addon-' + Date.now() + '-' + idx),
+          name: String(a.name || '').trim(),
+          price: Math.max(0, Number(a.price) || 0)
+        }))
+        .filter(a => a.name.length > 0);
 
       const prevExisting = editId ? modsData.find(x => x.id === editId) : null;
       const prevDlCount = prevExisting ? (Number(prevExisting.downloadCount) || 0) : 0;
@@ -4507,8 +4918,10 @@
         category,
         size: document.getElementById('modInputSize').value.trim() || '100 MB (.zip)',
         isFree,
-        price: isFree ? 0 : (Number(document.getElementById('modInputPrice').value) || 0),
-        origPrice: isFree ? 0 : (Number(document.getElementById('modInputOrigPrice').value) || 0),
+        price: priceVal,
+        origPrice: origPriceVal,
+        discountLimit: discountLimitVal,
+        addons: cleanAddons,
         downloadUrl,
         downloadFileName: isFree ? (uploadedFreeFileName || (prevExisting && prevExisting.downloadFileName) || '') : '',
         maxDownloads,
@@ -4701,6 +5114,8 @@
         const soldOut = isModSoldOut(m);
         const maxD = Number(m.maxDownloads) || 0;
         const dlCount = Number(m.downloadCount) || 0;
+        const activePrice = getEffectiveModPrice(m);
+        const promo = getFirstBuyerPromoState(m);
         return `
           <div class="p-3.5 rounded-2xl bg-hd-surface border ${soldOut ? 'border-red-500/40' : 'border-hd-border'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -4709,6 +5124,8 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-1.5 py-0.5 rounded bg-hd-card text-[10px] font-bold text-slate-300">${escapeHtml(m.category)}</span>
                   ${renderModThumbnailBadgesHtml(m)}
+                  ${renderFirstBuyerPromoPillHtml(m)}
+                  ${renderAddonsCountBadgeHtml(m)}
                   ${soldOut
                     ? `<span class="px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 text-[10px] font-extrabold">${freeMode ? 'EVENT BERAKHIR' : 'SOLD OUT'}</span>`
                     : (freeMode
@@ -4718,7 +5135,7 @@
                   }
                 </div>
                 <p class="font-bold text-white text-xs sm:text-sm truncate mt-0.5">${escapeHtml(m.title)}</p>
-                <p class="text-xs font-extrabold text-hd-greenGlow">${freeMode ? 'GRATIS (FREE)' : formatRp(m.price)} <span class="text-slate-400 font-normal">&bull; ${freeMode ? dlCount + ' didownload' : (Number(m.sold) || 0) + ' terjual'}</span></p>
+                <p class="text-xs font-extrabold text-hd-greenGlow">${freeMode ? 'GRATIS (FREE)' : formatRp(activePrice)}${promo.exhausted ? ' <span class="text-[10px] text-slate-400 font-semibold">(Harga Normal)</span>' : ''} <span class="text-slate-400 font-normal">&bull; ${freeMode ? dlCount + ' didownload' : (Number(m.sold) || 0) + ' terjual'}</span></p>
               </div>
             </div>
 
@@ -5632,6 +6049,7 @@ function doPost(e) {
         if (detailEl && !detailEl.classList.contains('hidden') && currentDetailModId) {
           const curMod = modsData.find(m => m.id === currentDetailModId);
           if (curMod) {
+            renderDetailAddonsSelector(curMod);
             syncDetailModalStockUi(curMod);
           }
         }
@@ -5926,7 +6344,7 @@ function doPost(e) {
       }
       analyticsData = { ...DEFAULT_ANALYTICS, ...loadJSON(STORAGE_KEYS.analytics, DEFAULT_ANALYTICS) };
       recentBuyersData = loadJSON(STORAGE_KEYS.buyers, DEFAULT_BUYERS);
-      cartItems = loadJSON(STORAGE_KEYS.cart, []);
+      cartItems = (loadJSON(STORAGE_KEYS.cart, []) || []).map(normalizeCartEntry).filter(Boolean);
 
       // 3. Catat kunjungan unik per sesi
       try {
